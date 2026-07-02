@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiki's Kitchen — A Recipe Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --linen:    #F7F3EE;
+    --blush:    #EDE5DA;
+    --sand:     #C4A882;
+    --taupe:    #8B7355;
+    --sage:     #6B7C5C;
+    --espresso: #3D3530;
+    --mist:     #D6CEC4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--linen);
+    color: var(--espresso);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(247,243,238,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--mist);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 64px;
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--espresso);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--sage); font-style: italic; }
+
+  .nav-links {
+    display: flex; gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-weight: 400;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--espresso);
+    position: relative;
+    padding-bottom: 3px;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--sage);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover::after,
+  .nav-links a.active::after { width: 100%; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 64px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HOME HERO ── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 64px);
+    align-items: center;
+  }
+
+  .hero-text {
+    padding: 6rem 4rem 6rem 6rem;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--espresso);
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em { font-style: italic; color: var(--taupe); }
+
+  .hero-sub {
+    max-width: 380px;
+    font-size: 0.95rem;
+    color: var(--taupe);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--espresso);
+    color: var(--espresso);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn:hover {
+    background: var(--espresso);
+    color: var(--linen);
+  }
+  .btn-sage {
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+  .btn-sage:hover {
+    background: var(--sage);
+    color: var(--linen);
+  }
+
+  .hero-image {
+    height: calc(100vh - 64px);
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-image img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85);
+  }
+  .hero-image::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, var(--linen) 0%, transparent 30%);
+    z-index: 1;
+  }
+
+  /* ── FEATURED STRIP ── */
+  .featured-strip {
+    padding: 5rem 6rem;
+    border-top: 1px solid var(--mist);
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 2.5rem;
+  }
+
+  .strip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  /* ── RECIPE CARD ── */
+  .recipe-card {
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    background: var(--blush);
+  }
+
+  .recipe-card-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.8);
+    transition: transform 0.5s ease, filter 0.5s ease;
+  }
+
+  .recipe-card:hover .recipe-card-img {
+    transform: scale(1.04);
+    filter: saturate(1);
+  }
+
+  .recipe-card-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2rem 1.5rem 1.25rem;
+    background: linear-gradient(to top, rgba(61,53,48,0.82) 0%, transparent 100%);
+    transform: translateY(6px);
+    transition: transform 0.3s ease;
+  }
+
+  .recipe-card:hover .recipe-card-label { transform: translateY(0); }
+
+  .recipe-card-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sand);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .recipe-card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--linen);
+    line-height: 1.2;
+  }
+
+  /* ── RECIPES PAGE ── */
+  .page-header {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .page-header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 300;
+    margin-bottom: 0.75rem;
+  }
+  .page-header h1 em { font-style: italic; color: var(--taupe); }
+
+  .page-header p {
+    color: var(--taupe);
+    max-width: 480px;
+    margin: 0 auto;
+    font-size: 0.95rem;
+  }
+
+  .filter-bar {
+    display: flex; gap: 1rem; justify-content: center;
+    padding: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.4rem 1.25rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--mist);
+    background: transparent;
+    color: var(--taupe);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+
+  .recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5px;
+    background: var(--mist);
+  }
+
+  .recipes-grid .recipe-card {
+    background: var(--linen);
+  }
+
+  .recipes-grid .recipe-card-img {
+    aspect-ratio: 1/1;
+  }
+
+  /* ── RECIPE DETAIL ── */
+  .recipe-detail { display: none; }
+  .recipe-detail.active { display: block; }
+
+  .recipe-detail-hero {
+    width: 100%;
+    height: 55vh;
+    object-fit: cover;
+    filter: saturate(0.85);
+    display: block;
+  }
+
+  .recipe-detail-body {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+
+  .recipe-breadcrumb {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--taupe);
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+  }
+  .recipe-breadcrumb:hover { color: var(--sage); }
+
+  .recipe-detail-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .recipe-meta {
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--mist);
+    border-bottom: 1px solid var(--mist);
+    margin-bottom: 2.5rem;
+  }
+
+  .recipe-meta-item { text-align: center; }
+  .recipe-meta-item span {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.25rem;
+  }
+  .recipe-meta-item strong {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+  }
+
+  .recipe-columns {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    margin-top: 2rem;
+  }
+
+  .ingredients-list h3,
+  .instructions-list h3 {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1.25rem;
+  }
+
+  .ingredients-list ul {
+    list-style: none;
+  }
+  .ingredients-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--mist);
+    font-size: 0.9rem;
+    color: var(--espresso);
+  }
+
+  .instructions-list ol {
+    list-style: none;
+    counter-reset: steps;
+  }
+  .instructions-list li {
+    counter-increment: steps;
+    padding: 1rem 0 1rem 3rem;
+    border-bottom: 1px solid var(--mist);
+    font-size: 0.92rem;
+    position: relative;
+    line-height: 1.8;
+  }
+  .instructions-list li::before {
+    content: counter(steps);
+    position: absolute; left: 0; top: 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--sand);
+    line-height: 1;
+  }
+
+  /* ── ABOUT PAGE ── */
+  .about-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .about-image-wrap {
+    position: relative;
+  }
+
+  .about-image-wrap img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    filter: saturate(0.8);
+    display: block;
+  }
+
+  .about-image-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: -1.5rem; right: -1.5rem;
+    width: 60%; height: 60%;
+    border: 1px solid var(--sand);
+    z-index: -1;
+  }
+
+  .about-text h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .about-text h1 em { font-style: italic; color: var(--taupe); }
+
+  .about-text p {
+    color: var(--taupe);
+    margin-bottom: 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.9;
+  }
+
+  .about-values {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--mist);
+  }
+
+  .about-value-item h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+    color: var(--sage);
+  }
+  .about-value-item p {
+    font-size: 0.83rem;
+    margin: 0;
+  }
+
+  /* ── SHOP PAGE ── */
+  .shop-intro {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2px;
+    background: var(--mist);
+    margin-top: 2px;
+  }
+
+  .shop-card {
+    background: var(--linen);
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .shop-card-img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    filter: saturate(0.75);
+    margin-bottom: 0.5rem;
+    transition: filter 0.3s;
+  }
+  .shop-card:hover .shop-card-img { filter: saturate(1); }
+
+  .shop-card-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .shop-card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .shop-card-desc {
+    font-size: 0.85rem;
+    color: var(--taupe);
+    line-height: 1.75;
+    flex: 1;
+  }
+
+  .shop-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid var(--mist);
+  }
+
+  .shop-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--taupe);
+  }
+
+  .shop-btn {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--espresso);
+    color: var(--espresso);
+    background: transparent;
+    padding: 0.5rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .shop-btn:hover {
+    background: var(--espresso);
+    color: var(--linen);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--mist);
+    padding: 3rem 6rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    margin-top: 4rem;
+  }
+
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    margin-bottom: 0.75rem;
+  }
+  .footer-brand span { font-style: italic; color: var(--taupe); }
+
+  .footer-tagline {
+    font-size: 0.82rem;
+    color: var(--taupe);
+    line-height: 1.8;
+  }
+
+  .footer-col h5 {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 1rem;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.6rem; }
+  .footer-col a {
+    font-size: 0.85rem;
+    color: var(--taupe);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .footer-col a:hover { color: var(--espresso); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--mist);
+    padding: 1.25rem 6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-bottom span {
+    font-size: 0.75rem;
+    color: var(--mist);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { gap: 1.25rem; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-image { height: 50vw; }
+    .hero-image::before { background: linear-gradient(to bottom, var(--linen) 0%, transparent 30%); }
+    .hero-text { padding: 3rem 1.5rem; }
+    .featured-strip { padding: 3rem 1.5rem; }
+    .strip-grid { grid-template-columns: 1fr; }
+    .about-wrap { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; }
+    .about-image-wrap::after { display: none; }
+    .recipe-columns { grid-template-columns: 1fr; gap: 2rem; }
+    footer { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+    .footer-bottom { padding: 1rem 1.5rem; flex-direction: column; gap: 0.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+
+  /* ── CONTACT PAGE ── */
+  .contact-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 5rem 3rem 7rem;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .contact-info h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+  .contact-info h1 em { font-style: italic; color: var(--taupe); }
+
+  .contact-info p {
+    color: var(--taupe);
+    font-size: 0.95rem;
+    line-height: 1.9;
+    margin-bottom: 2rem;
+  }
+
+  .contact-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--mist);
+  }
+
+  .contact-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .contact-detail-item span {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .contact-detail-item a,
+  .contact-detail-item p {
+    font-size: 0.92rem;
+    color: var(--espresso);
+    text-decoration: none;
+    margin: 0;
+  }
+  .contact-detail-item a:hover { color: var(--sage); }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .form-group label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--taupe);
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--espresso);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--mist);
+    padding: 0.6rem 0;
+    outline: none;
+    transition: border-color 0.25s;
+    width: 100%;
+    appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-bottom-color: var(--sage);
+  }
+
+  .form-group textarea {
+    resize: none;
+    min-height: 120px;
+    line-height: 1.7;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .form-submit {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .form-note {
+    font-size: 0.78rem;
+    color: var(--taupe);
+  }
+
+  .form-success {
+    display: none;
+    padding: 1rem 1.5rem;
+    background: var(--blush);
+    border-left: 2px solid var(--sage);
+    font-size: 0.88rem;
+    color: var(--espresso);
+  }
+
+  @media (max-width: 768px) {
+    .contact-wrap { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('home')">Kiki's <span>Kitchen</span></a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="showPage('recipes')" id="nav-recipes">Recipes</a></li>
+    <li><a href="#" onclick="showPage('about')" id="nav-about">About</a></li>
+    <li><a href="#" onclick="showPage('shop')" id="nav-shop">Shop My Kitchen</a></li>
+    <li><a href="#" onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════════════════ HOME ══════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <section class="hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">A recipe journal</p>
+      <h1 class="hero-title">Slow food,<br><em>honest</em><br>ingredients.</h1>
+      <p class="hero-sub">Seasonal recipes made with intention — rooted in earthy flavors and the quiet pleasure of cooking from scratch.</p>
+      <a class="btn" href="#" onclick="showPage('recipes')">Browse Recipes</a>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=80" alt="Rustic kitchen scene with fresh produce">
+    </div>
+  </section>
+
+  <section class="featured-strip">
+    <p class="section-label">Recently in the kitchen</p>
+    <div class="strip-grid">
+      <div class="recipe-card" onclick="showRecipe('mushroom-risotto')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=600&q=80" alt="Wild Mushroom Risotto">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Dinner · 45 min</span>
+          <div class="recipe-card-title">Wild Mushroom Risotto</div>
+        </div>
+      </div>
+      <div class="recipe-card" onclick="showRecipe('lemon-tart')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=600&q=80" alt="Meyer Lemon Tart">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Dessert · 1 hr 20 min</span>
+          <div class="recipe-card-title">Meyer Lemon Tart</div>
+        </div>
+      </div>
+      <div class="recipe-card" onclick="showRecipe('roasted-carrots')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1590165482129-1b8b27698780?w=600&q=80" alt="Honey Roasted Carrots">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Sides · 30 min</span>
+          <div class="recipe-card-title">Honey & Thyme Roasted Carrots</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ══════════════════════════ RECIPES ══════════════════════════ -->
+<div id="page-recipes" class="page">
+
+  <div id="recipes-list">
+    <div class="page-header">
+      <p class="hero-eyebrow" style="margin-bottom:0.75rem;">The collection</p>
+      <h1>All <em>Recipes</em></h1>
+      <p>Wholesome, seasonal, and made to be shared around the table.</p>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterRecipes(this,'all')">All</button>
+      <button class="filter-btn" onclick="filterRecipes(this,'breakfast')">Breakfast</button>
+      <button class="filter-btn" onclick="filterRecipes(this,'lunch')">Lunch</button>
+      <button class="filter-btn" onclick="filterRecipes(this,'dinner')">Dinner</button>
+      <button class="filter-btn" onclick="filterRecipes(this,'dessert')">Dessert</button>
+      <button class="filter-btn" onclick="filterRecipes(this,'sides')">Sides</button>
+    </div>
+
+    <div class="recipes-grid" id="recipes-grid">
+      <div class="recipe-card" data-cat="dinner" onclick="showRecipe('mushroom-risotto')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=600&q=80" alt="Wild Mushroom Risotto">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Dinner · 45 min</span>
+          <div class="recipe-card-title">Wild Mushroom Risotto</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="dessert" onclick="showRecipe('lemon-tart')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=600&q=80" alt="Meyer Lemon Tart">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Dessert · 1 hr 20 min</span>
+          <div class="recipe-card-title">Meyer Lemon Tart</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="sides" onclick="showRecipe('roasted-carrots')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1590165482129-1b8b27698780?w=600&q=80" alt="Honey Roasted Carrots">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Sides · 30 min</span>
+          <div class="recipe-card-title">Honey & Thyme Roasted Carrots</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="breakfast" onclick="showRecipe('oat-porridge')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1555243896-c709bfa0b564?w=600&q=80" alt="Spiced Oat Porridge">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Breakfast · 15 min</span>
+          <div class="recipe-card-title">Spiced Oat Porridge with Pear</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="lunch" onclick="showRecipe('fig-salad')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80" alt="Fig & Arugula Salad">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Lunch · 20 min</span>
+          <div class="recipe-card-title">Fig, Walnut & Arugula Salad</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="dinner" onclick="showRecipe('lentil-soup')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80" alt="Red Lentil Soup">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Dinner · 40 min</span>
+          <div class="recipe-card-title">Red Lentil & Turmeric Soup</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="dessert" onclick="showRecipe('olive-cake')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&q=80" alt="Olive Oil Cake">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Dessert · 55 min</span>
+          <div class="recipe-card-title">Rosemary Olive Oil Cake</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="breakfast" onclick="showRecipe('grain-bowl')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=600&q=80" alt="Grain Bowl">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Breakfast · 25 min</span>
+          <div class="recipe-card-title">Morning Grain Bowl with Soft Egg</div>
+        </div>
+      </div>
+      <div class="recipe-card" data-cat="sides" onclick="showRecipe('roasted-beets')">
+        <img class="recipe-card-img" src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=600&q=80" alt="Roasted Beets">
+        <div class="recipe-card-label">
+          <span class="recipe-card-tag">Sides · 50 min</span>
+          <div class="recipe-card-title">Roasted Beets with Labneh</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPE DETAIL VIEWS -->
+  <div id="recipe-mushroom-risotto" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=1200&q=80" alt="Wild Mushroom Risotto">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Dinner</div>
+      <h1 class="recipe-detail-title">Wild Mushroom Risotto</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">A deeply savory, silky risotto built on foraged mushrooms and a parmesan broth. The kind of dish that rewards patience and a good glass of wine beside the stove.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>10 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>35 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>4</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Medium</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>300g arborio rice</li>
+            <li>500g mixed wild mushrooms</li>
+            <li>1.2L warm vegetable stock</li>
+            <li>1 shallot, finely diced</li>
+            <li>3 garlic cloves, minced</li>
+            <li>120ml dry white wine</li>
+            <li>60g unsalted butter</li>
+            <li>80g parmesan, grated</li>
+            <li>2 tbsp olive oil</li>
+            <li>Fresh thyme & flat-leaf parsley</li>
+            <li>Sea salt & black pepper</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Warm the stock in a saucepan over low heat. Keep it gently simmering throughout the cooking process — cold stock will shock the rice and result in uneven cooking.</li>
+            <li>In a wide, heavy-bottomed pan, heat olive oil over medium. Add mushrooms in a single layer and cook undisturbed for 3–4 minutes until golden. Season and set aside.</li>
+            <li>In the same pan, melt half the butter. Soften shallot for 4 minutes, then add garlic and cook another minute. Add rice and stir to coat, toasting for 2 minutes.</li>
+            <li>Pour in the wine and stir until fully absorbed. Begin adding stock one ladleful at a time, stirring constantly and waiting for each addition to absorb before adding the next.</li>
+            <li>After about 20 minutes the rice should be al dente and the mixture creamy. Remove from heat, stir in remaining butter and parmesan. Fold in mushrooms and herbs. Serve immediately.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-lemon-tart" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=1200&q=80" alt="Meyer Lemon Tart">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Dessert</div>
+      <h1 class="recipe-detail-title">Meyer Lemon Tart</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">Silky, bright, and barely sweet — Meyer lemons lend a floral gentleness to this classic tart that balances a buttery shortcrust perfectly.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>30 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>50 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>8</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Medium</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>200g plain flour</li>
+            <li>100g cold unsalted butter</li>
+            <li>30g icing sugar</li>
+            <li>1 egg yolk</li>
+            <li>3 Meyer lemons, zest & juice</li>
+            <li>4 large eggs</li>
+            <li>180g caster sugar</li>
+            <li>150ml double cream</li>
+            <li>Pinch of salt</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Pulse flour, butter, icing sugar, and salt in a food processor until breadcrumb-like. Add egg yolk and 1–2 tbsp ice water; pulse just until the dough comes together. Wrap and chill 1 hour.</li>
+            <li>Roll pastry to 3mm, line a 23cm tart tin, and blind bake at 180°C for 15 minutes. Remove weights and bake a further 8 minutes until golden. Cool.</li>
+            <li>Whisk eggs, caster sugar, lemon zest, and juice until combined. Stir in cream. Strain through a fine sieve.</li>
+            <li>Pour filling into the cooled shell. Bake at 150°C for 25–30 minutes until just set with a slight wobble at center. Cool completely before slicing.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-roasted-carrots" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1590165482129-1b8b27698780?w=1200&q=80" alt="Honey Roasted Carrots">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Sides</div>
+      <h1 class="recipe-detail-title">Honey & Thyme Roasted Carrots</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">Simple, honest, and stunning. Whole roasted carrots glazed with raw honey and fresh thyme — a side that quietly steals the table.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>5 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>25 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>4</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>600g heritage carrots, scrubbed</li>
+            <li>3 tbsp raw honey</li>
+            <li>2 tbsp olive oil</li>
+            <li>6 sprigs fresh thyme</li>
+            <li>2 garlic cloves, crushed</li>
+            <li>Flaky sea salt</li>
+            <li>Black pepper</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Preheat oven to 200°C. Halve any thick carrots lengthways so they're roughly even in size. Toss with olive oil, garlic, thyme, salt, and pepper on a large baking tray.</li>
+            <li>Roast for 20 minutes, then drizzle honey over the carrots and toss to coat. Return to the oven for a further 8–10 minutes until caramelized and tender.</li>
+            <li>Transfer to a platter, scraping any honey glaze from the pan over the top. Finish with flaky salt and a few fresh thyme leaves.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional placeholder recipes -->
+  <div id="recipe-oat-porridge" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1555243896-c709bfa0b564?w=1200&q=80" alt="Spiced Oat Porridge">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Breakfast</div>
+      <h1 class="recipe-detail-title">Spiced Oat Porridge with Pear</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">Warming, nourishing, and quietly fragrant — a bowl that makes early mornings feel intentional. Cardamom and cinnamon lift humble oats into something worth waking up for.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>2 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>12 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>2</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>160g rolled oats</li>
+            <li>500ml whole milk or oat milk</li>
+            <li>1 ripe pear, thinly sliced</li>
+            <li>½ tsp ground cardamom</li>
+            <li>½ tsp cinnamon</li>
+            <li>1 tbsp maple syrup</li>
+            <li>Handful of toasted walnuts</li>
+            <li>Pinch of sea salt</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Combine oats and milk in a small saucepan over medium-low heat. Add cardamom, cinnamon, and salt. Cook, stirring frequently, for 8–10 minutes until thick and creamy.</li>
+            <li>Meanwhile, warm pear slices in a dry pan for 2 minutes until slightly softened.</li>
+            <li>Spoon porridge into bowls. Top with pear, walnuts, and a drizzle of maple syrup. Serve immediately.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-fig-salad" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&q=80" alt="Fig Salad">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Lunch</div>
+      <h1 class="recipe-detail-title">Fig, Walnut & Arugula Salad</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">A seasonal salad that needs almost no recipe — just good figs, peppery leaves, and a honey-Dijon dressing that ties everything together.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>15 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>5 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>2</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>6 ripe figs, quartered</li>
+            <li>80g wild arugula</li>
+            <li>50g walnuts, toasted</li>
+            <li>60g soft goat's cheese</li>
+            <li>2 tbsp honey</li>
+            <li>1 tbsp Dijon mustard</li>
+            <li>3 tbsp olive oil</li>
+            <li>1 tbsp apple cider vinegar</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Whisk together honey, Dijon, vinegar, and olive oil until emulsified. Season with salt and pepper.</li>
+            <li>Arrange arugula on a large platter. Scatter figs, walnuts, and crumbled goat's cheese over the top.</li>
+            <li>Drizzle dressing generously. Serve immediately with crusty bread.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-lentil-soup" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&q=80" alt="Lentil Soup">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Dinner</div>
+      <h1 class="recipe-detail-title">Red Lentil & Turmeric Soup</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">A golden, soul-warming soup that comes together in under an hour. Anti-inflammatory, deeply comforting, and better the next day.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>10 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>30 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>6</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>300g red lentils, rinsed</li>
+            <li>1 large onion, diced</li>
+            <li>3 garlic cloves</li>
+            <li>1 tsp ground turmeric</li>
+            <li>1 tsp cumin</li>
+            <li>½ tsp smoked paprika</li>
+            <li>400ml can coconut milk</li>
+            <li>800ml vegetable stock</li>
+            <li>1 lemon, juiced</li>
+            <li>Olive oil & fresh coriander</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Heat oil in a large pot. Soften onion for 5 minutes, then add garlic and spices, cooking another 2 minutes until fragrant.</li>
+            <li>Add lentils, coconut milk, and stock. Bring to a boil, then simmer for 20 minutes until lentils are completely soft.</li>
+            <li>Use an immersion blender to partially blend the soup, leaving some texture. Stir in lemon juice and adjust seasoning. Serve with warm flatbread.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-olive-cake" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=1200&q=80" alt="Olive Oil Cake">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Dessert</div>
+      <h1 class="recipe-detail-title">Rosemary Olive Oil Cake</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">Moist, fragrant, and entirely unfussy. This cake is the kind you make on a Sunday afternoon and find yourself returning to all week.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>15 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>40 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>10</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>200ml good olive oil</li>
+            <li>200g caster sugar</li>
+            <li>3 large eggs</li>
+            <li>200g plain flour</li>
+            <li>1 tsp baking powder</li>
+            <li>100ml whole milk</li>
+            <li>Zest of 1 lemon</li>
+            <li>2 tbsp fresh rosemary, minced</li>
+            <li>Icing sugar for dusting</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Preheat oven to 175°C. Grease and line a 23cm round tin. Whisk olive oil, sugar, and eggs together for 3 minutes until pale and slightly thickened.</li>
+            <li>Fold in flour and baking powder alternately with the milk, beginning and ending with the flour. Stir in lemon zest and rosemary.</li>
+            <li>Pour into the tin and bake 38–42 minutes until a skewer inserted into the center comes out clean. Cool in the tin for 10 minutes before turning out. Dust with icing sugar to serve.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-grain-bowl" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&q=80" alt="Grain Bowl">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Breakfast</div>
+      <h1 class="recipe-detail-title">Morning Grain Bowl with Soft Egg</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">A savory breakfast bowl that keeps you full and grounded. Farro, a jammy egg, pickled greens, and a tahini drizzle that makes this feel like a ritual.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>10 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>15 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>2</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>200g cooked farro or freekeh</li>
+            <li>2 large eggs</li>
+            <li>Handful spinach, wilted</li>
+            <li>2 tbsp tahini</li>
+            <li>1 tbsp lemon juice</li>
+            <li>1 tsp sesame seeds</li>
+            <li>Pickled red onion</li>
+            <li>Olive oil, salt & za'atar</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Bring water to a boil. Lower eggs in and cook exactly 7 minutes for a jammy yolk. Transfer to ice water, peel, and halve.</li>
+            <li>Whisk tahini with lemon juice and 2 tbsp water until smooth and drizzleable. Season with salt.</li>
+            <li>Warm farro and divide between bowls. Top with spinach, eggs, pickled onion, and a generous drizzle of tahini. Finish with sesame seeds, za'atar, and olive oil.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="recipe-roasted-beets" class="recipe-detail">
+    <img class="recipe-detail-hero" src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=1200&q=80" alt="Roasted Beets">
+    <div class="recipe-detail-body">
+      <p class="recipe-breadcrumb" onclick="closeRecipe()">← Back to Recipes</p>
+      <div style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sage);margin-bottom:0.75rem;">Sides</div>
+      <h1 class="recipe-detail-title">Roasted Beets with Labneh</h1>
+      <p style="color:var(--taupe);margin:1rem 0 1.5rem;font-size:0.95rem;line-height:1.9;">Jewel-toned beets roasted until tender and sweet, served on a cloud of labneh with pistachio and honey. A side dish that easily becomes the centerpiece.</p>
+      <div class="recipe-meta">
+        <div class="recipe-meta-item"><span>Prep</span><strong>10 min</strong></div>
+        <div class="recipe-meta-item"><span>Cook</span><strong>45 min</strong></div>
+        <div class="recipe-meta-item"><span>Serves</span><strong>4</strong></div>
+        <div class="recipe-meta-item"><span>Difficulty</span><strong>Easy</strong></div>
+      </div>
+      <div class="recipe-columns">
+        <div class="ingredients-list">
+          <h3>Ingredients</h3>
+          <ul>
+            <li>600g mixed beets, trimmed</li>
+            <li>200g labneh or thick Greek yogurt</li>
+            <li>2 tbsp olive oil</li>
+            <li>1 tbsp balsamic vinegar</li>
+            <li>30g pistachios, roughly chopped</li>
+            <li>1 tbsp raw honey</li>
+            <li>Fresh dill & mint</li>
+            <li>Flaky salt</li>
+          </ul>
+        </div>
+        <div class="instructions-list">
+          <h3>Method</h3>
+          <ol>
+            <li>Preheat oven to 200°C. Wrap beets individually in foil with a drizzle of olive oil and salt. Roast for 40–50 minutes until a skewer slides in with no resistance.</li>
+            <li>Cool slightly, then rub off skins with a paper towel. Cut into wedges and toss with balsamic vinegar, olive oil, and season well.</li>
+            <li>Spread labneh across a platter. Arrange beets on top. Scatter pistachios and fresh herbs, drizzle honey, and finish with flaky salt.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════ ABOUT ══════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="about-wrap">
+    <div class="about-image-wrap">
+      <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=700&q=80" alt="Kitchen scene">
+    </div>
+    <div class="about-text">
+      <p style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--sage);margin-bottom:1.25rem;">About</p>
+      <h1>Hello, I'm <em>Kiki.</em></h1>
+      <p>I started cooking seriously in a tiny apartment kitchen with a single cast iron pan and a lot of curiosity. What began as survival became obsession — then calling.</p>
+      <p>Kiki Cadence is the place I document that obsession. Every recipe here is one I've cooked many times, adjusted by feel, and eaten surrounded by people I love. Nothing is performed for the camera. Everything is real.</p>
+      <p>I believe in ingredients over technique, season over trend, and the deep satisfaction of a meal that took time. I'm based between Los Angeles and the Hudson Valley, and both landscapes shape how I cook.</p>
+      <p>Thank you for being here. Pull up a chair.</p>
+      <div class="about-values">
+        <div class="about-value-item">
+          <h4>Seasonal</h4>
+          <p>Every recipe follows what's actually good right now, not what's always available.</p>
+        </div>
+        <div class="about-value-item">
+          <h4>Honest</h4>
+          <p>I write recipes the way I'd tell a friend — with the things that go wrong included.</p>
+        </div>
+        <div class="about-value-item">
+          <h4>Slow</h4>
+          <p>Cooking is not a chore to be optimized. It is a practice. I make space for it.</p>
+        </div>
+        <div class="about-value-item">
+          <h4>Shared</h4>
+          <p>Food is always better when it's made for someone. These recipes reflect that.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ SHOP ══════════════════════════ -->
+<div id="page-shop" class="page">
+  <div class="shop-intro">
+    <p class="hero-eyebrow" style="margin-bottom:0.75rem;">Curated essentials</p>
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:300;margin-bottom:0.75rem;">Shop My <em style="font-style:italic;color:var(--taupe);">Kitchen</em></h1>
+    <p style="color:var(--taupe);max-width:480px;margin:0 auto;font-size:0.95rem;">The tools, cookware, and pantry staples I genuinely reach for — nothing I don't actually use and love.</p>
+  </div>
+
+  <div class="shop-grid">
+    <div class="shop-card">
+      <img class="shop-card-img" src="https://images.unsplash.com/photo-1584990347449-a2d4c2e7d7fc?w=500&q=80" alt="Cast Iron Pan">
+      <span class="shop-card-tag">Cookware</span>
+      <div class="shop-card-name">Lodge 10" Cast Iron Skillet</div>
+      <p class="shop-card-desc">My most-used pan, full stop. Handles the stovetop, the oven, and the occasional campfire. Season it well and it only gets better.</p>
+      <div class="shop-card-footer">
+        <span class="shop-price">$49</span>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <img class="shop-card-img" src="https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=500&q=80" alt="Cutting Board">
+      <span class="shop-card-tag">Prep</span>
+      <div class="shop-card-name">End-Grain Walnut Board</div>
+      <p class="shop-card-desc">A board that belongs on the counter permanently. Gentle on knives, beautiful, and built to last decades with minimal care.</p>
+      <div class="shop-card-footer">
+        <span class="shop-price">$89</span>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <img class="shop-card-img" src="https://images.unsplash.com/photo-1571104508999-893933ded431?w=500&q=80" alt="Olive Oil">
+      <span class="shop-card-tag">Pantry</span>
+      <div class="shop-card-name">Brightland Alive Olive Oil</div>
+      <p class="shop-card-desc">The olive oil I use for finishing and dressing. Bright, grassy, and genuinely different. Worth every penny.</p>
+      <div class="shop-card-footer">
+        <span class="shop-price">$37</span>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <img class="shop-card-img" src="https://images.unsplash.com/photo-1595503240812-7143a81e2374?w=500&q=80" alt="Dutch Oven">
+      <span class="shop-card-tag">Cookware</span>
+      <div class="shop-card-name">Staub 5.5qt Cocotte</div>
+      <p class="shop-card-desc">For braises, soups, bread, and anything that benefits from even heat and a heavy lid. This is the one I'll pass down.</p>
+      <div class="shop-card-footer">
+        <span class="shop-price">$380</span>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <img class="shop-card-img" src="https://images.unsplash.com/photo-1528498033373-3c6c08e93d79?w=500&q=80" alt="Salt">
+      <span class="shop-card-tag">Pantry</span>
+      <div class="shop-card-name">Maldon Sea Salt Flakes</div>
+      <p class="shop-card-desc">The finishing salt I use on everything from salads to chocolate. The pyramid flake texture is genuinely irreplaceable.</p>
+      <div class="shop-card-footer">
+        <span class="shop-price">$12</span>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </div>
+
+    <div class="shop-card">
+      <img class="shop-card-img" src="https://images.unsplash.com/photo-1556761175-4b46a572b786?w=500&q=80" alt="Chef Knife">
+      <span class="shop-card-tag">Knives</span>
+      <div class="shop-card-name">Global G-2 Chef's Knife</div>
+      <p class="shop-card-desc">Light, balanced, and razor-sharp. My daily driver for a decade. If you're only going to buy one good knife, this is it.</p>
+      <div class="shop-card-footer">
+        <span class="shop-price">$115</span>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ CONTACT ══════════════════════════ -->
+<div id="page-contact" class="page">
+  <div class="contact-wrap">
+
+    <div class="contact-info">
+      <p style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--sage);margin-bottom:1rem;">Get in touch</p>
+      <h1>Let's <em>talk</em><br>food.</h1>
+      <p>Whether it's a collaboration, a recipe question, a press inquiry, or just to say hello — I'd love to hear from you. I read every message and try to respond within a few days.</p>
+
+      <div class="contact-detail">
+        <div class="contact-detail-item">
+          <span>Email</span>
+          <a href="mailto:hello@kikiskitchen.com">hello@kikiskitchen.com</a>
+        </div>
+        <div class="contact-detail-item">
+          <span>For partnerships & press</span>
+          <a href="mailto:collab@kikiskitchen.com">collab@kikiskitchen.com</a>
+        </div>
+        <div class="contact-detail-item">
+          <span>Response time</span>
+          <p>Usually within 2–3 business days</p>
+        </div>
+        <div class="contact-detail-item">
+          <span>Follow along</span>
+          <a href="#">Instagram &nbsp;/&nbsp; Pinterest</a>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="contact-form" id="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cf-name">Your name</label>
+            <input type="text" id="cf-name" placeholder="First & last name">
+          </div>
+          <div class="form-group">
+            <label for="cf-email">Email address</label>
+            <input type="email" id="cf-email" placeholder="you@example.com">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cf-subject">What's this about?</label>
+          <select id="cf-subject">
+            <option value="" disabled selected>Select a topic</option>
+            <option>Recipe question</option>
+            <option>Collaboration / Partnership</option>
+            <option>Press inquiry</option>
+            <option>Just saying hello</option>
+            <option>Something else</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="cf-message">Your message</label>
+          <textarea id="cf-message" placeholder="Tell me what's on your mind…"></textarea>
+        </div>
+
+        <div class="form-submit">
+          <button class="btn btn-sage" onclick="submitContact()">Send Message</button>
+          <span class="form-note">No spam, ever. Just real conversations.</span>
+        </div>
+      </div>
+
+      <div class="form-success" id="form-success">
+        ✓ &nbsp; Thank you! Your message has been sent. I'll be in touch soon.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">Kiki's <span>Kitchen</span></div>
+    <p class="footer-tagline">A recipe journal rooted in slow food, honest ingredients, and the pleasure of cooking from scratch.</p>
+  </div>
+  <div class="footer-col">
+    <h5>Explore</h5>
+    <ul>
+      <li><a onclick="showPage('recipes')">All Recipes</a></li>
+      <li><a onclick="showPage('about')">About Kiki</a></li>
+      <li><a onclick="showPage('shop')">Shop My Kitchen</a></li>
+      <li><a onclick="showPage('contact')">Contact</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h5>Connect</h5>
+    <ul>
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">Pinterest</a></li>
+      <li><a href="#">Newsletter</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2025 Kiki's Kitchen. All rights reserved.</span>
+  <span>Made with intention.</span>
+</div>
+
+<script>
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('nav-' + page).classList.add('active');
+    // Close any open recipe detail
+    document.querySelectorAll('.recipe-detail').forEach(d => d.classList.remove('active'));
+    document.getElementById('recipes-list') && (document.getElementById('recipes-list').style.display = '');
+    // Reset contact form
+    const cf = document.getElementById('contact-form');
+    const cs = document.getElementById('form-success');
+    if (cf) cf.style.display = '';
+    if (cs) cs.style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showRecipe(id) {
+    // Switch to recipes page if not there
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-recipes').classList.add('active');
+    document.getElementById('nav-recipes').classList.add('active');
+    // Hide list, show detail
+    document.getElementById('recipes-list').style.display = 'none';
+    document.querySelectorAll('.recipe-detail').forEach(d => d.classList.remove('active'));
+    document.getElementById('recipe-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeRecipe() {
+    document.querySelectorAll('.recipe-detail').forEach(d => d.classList.remove('active'));
+    document.getElementById('recipes-list').style.display = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function submitContact() {
+    const name = document.getElementById('cf-name').value.trim();
+    const email = document.getElementById('cf-email').value.trim();
+    const msg = document.getElementById('cf-message').value.trim();
+    if (!name || !email || !msg) {
+      alert('Please fill in your name, email, and message before sending.');
+      return;
+    }
+    document.getElementById('contact-form').style.display = 'none';
+    document.getElementById('form-success').style.display = 'block';
+  }
+
+  function filterRecipes(btn, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#recipes-grid .recipe-card').forEach(card => {
+      if (cat === 'all' || card.dataset.cat === cat) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>
